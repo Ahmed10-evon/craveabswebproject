@@ -4,6 +4,21 @@
 
 @section('content')
 <div class="space-y-6">
+    @if($weather)
+        <div class="bg-white border rounded-lg px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+            <div class="flex items-center gap-4">
+                @if($weather['icon'])
+                    <img src="https://openweathermap.org/img/wn/{{ $weather['icon'] }}@2x.png" alt="{{ $weather['description'] }}" class="w-12 h-12 -my-2">
+                @endif
+                <div>
+                    <p class="font-bold text-sm">{{ $weather['city'] }} — {{ $weather['description'] }}</p>
+                    <p class="text-xs text-gray-500">Feels like {{ $weather['feels_like'] }}°{{ $weather['units'] === 'metric' ? 'C' : 'F' }} · Humidity {{ $weather['humidity'] }}%</p>
+                </div>
+            </div>
+            <p class="font-mono text-2xl font-bold">{{ $weather['temp'] }}°{{ $weather['units'] === 'metric' ? 'C' : 'F' }}</p>
+        </div>
+    @endif
+
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-6">
         <div class="bg-ink p-7 text-white rounded-lg">
             <p class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Today's Revenue</p>

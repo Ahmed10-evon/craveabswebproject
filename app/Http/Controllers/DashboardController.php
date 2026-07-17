@@ -4,13 +4,20 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Services\WeatherService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
+    public function __construct(protected WeatherService $weather)
+    {
+    }
+
     public function index(Request $request)
     {
         $user = $request->user();
+
+        $weather = $this->weather->current();
 
         $todayRevenue = Sale::whereDate('sold_at', today())
             ->where('status', 'completed')
@@ -58,7 +65,7 @@ class DashboardController extends Controller
 
         return view('dashboard.index', compact(
             'todayRevenue', 'todayItemsSold', 'lowStockItems',
-            'outOfStockCount', 'recentSales', 'topSellers'
+            'outOfStockCount', 'recentSales', 'topSellers', 'weather'
         ));
     }
 }

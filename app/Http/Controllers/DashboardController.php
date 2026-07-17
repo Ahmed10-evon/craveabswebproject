@@ -4,13 +4,18 @@ namespace App\Http\Controllers;
 
 use App\Models\Product;
 use App\Models\Sale;
+use App\Services\CurrencyService;
+use App\Services\TimezoneService;
 use App\Services\WeatherService;
 use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    public function __construct(protected WeatherService $weather)
-    {
+    public function __construct(
+        protected WeatherService $weather,
+        protected TimezoneService $timezone,
+        protected CurrencyService $currency,
+    ) {
     }
 
     public function index(Request $request)
@@ -18,6 +23,8 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $weather = $this->weather->current();
+        $timezone = $this->timezone->current();
+        $currency = $this->currency->rates();
 
         $todayRevenue = Sale::whereDate('sold_at', today())
             ->where('status', 'completed')
@@ -65,7 +72,7 @@ class DashboardController extends Controller
 
         return view('dashboard.index', compact(
             'todayRevenue', 'todayItemsSold', 'lowStockItems',
-            'outOfStockCount', 'recentSales', 'topSellers', 'weather'
+            'outOfStockCount', 'recentSales', 'topSellers', 'weather', 'timezone', 'currency'
         ));
     }
 }

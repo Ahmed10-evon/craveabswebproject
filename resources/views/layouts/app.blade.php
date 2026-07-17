@@ -45,6 +45,13 @@
                 <a href="{{ route('brands.index') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('brands.*') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">Brands</a>
             @endif
 
+            <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-widest text-gray-500">Inventory</p>
+            <a href="{{ route('inventory.low-stock') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('inventory.low-stock') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">Low Stock Alert</a>
+            @if($user->isAdmin())
+                <a href="{{ route('inventory.adjustments.index') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('inventory.adjustments.*') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">Stock Adjustment</a>
+                <a href="{{ route('inventory.valuation') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('inventory.valuation') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">Inventory Valuation</a>
+            @endif
+
             @if($user->isAdmin())
                 <p class="px-3 pt-4 pb-1 text-[10px] uppercase tracking-widest text-gray-500">Purchases</p>
                 <a href="{{ route('purchases.requisition.index') }}" class="block px-3 py-2 rounded-lg {{ request()->routeIs('purchases.requisition.*') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">Requisition</a>
@@ -79,6 +86,7 @@
         <div class="px-4 pt-3 pb-5 border-t border-white/10">
             <p class="px-3 text-xs text-gray-400 mb-1">{{ $user->name }}</p>
             <p class="px-3 text-[10px] uppercase tracking-widest text-brass mb-3">{{ $user->role }}</p>
+            <a href="{{ route('profile.edit') }}" class="block px-3 py-2 rounded-lg text-sm font-semibold {{ request()->routeIs('profile.edit') ? 'bg-brass text-white' : 'hover:bg-white/5' }}">My Profile</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button class="w-full text-left px-3 py-2 rounded-lg text-sm font-semibold text-red-300 hover:bg-white/5">Log Out</button>

@@ -1,10 +1,13 @@
 <?php
 
-use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DailyCostController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\Inventory\InventoryValuationController;
+use App\Http\Controllers\Inventory\LowStockController;
+use App\Http\Controllers\Inventory\StockAdjustmentController;
 use App\Http\Controllers\Membership\MembershipController;
 use App\Http\Controllers\PosController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Products\BrandController;
 use App\Http\Controllers\Products\CategoryController;
 use App\Http\Controllers\Products\ProductController;
@@ -29,19 +32,23 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/', fn () => redirect()->route('dashboard'));
 
-// --- Guest: login ---
-Route::middleware('guest')->group(function () {
-    Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');
-    Route::post('/login', [LoginController::class, 'login'])->name('login.attempt');
-});
-Route::post('/logout', [LoginController::class, 'logout'])->middleware('auth')->name('logout');
+// Login, Logout, Password Reset, and Profile routes are provided by
+// Laravel Breeze via routes/auth.php (required at the bottom of this file).
+// Breeze's public Register route has been removed — see routes/auth.php —
+// since only an Admin may create new accounts, via Staff Accounts below.
 
 // --- Everyone signed in (Admin + Salesman) ---
 Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
     // Products: viewing the list is fine for both roles; managing it is admin-only (below).
     Route::get('/products', [ProductController::class, 'index'])->name('products.index');
+
+    // Low Stock Alert — informational, open to both roles (same as List Products).
+    Route::get('/inventory/low-stock', [LowStockController::class, 'index'])->name('inventory.low-stock');
 
     // POS terminal — the core "ring up a sale" flow, open to both roles.
     Route::prefix('pos')->name('pos.')->group(function () {
@@ -74,6 +81,12 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     // Products: register new product, edit, archive, price updates, and the
     // Categories / Units / Brands reference lists are all admin-only.
     Route::get('/products/add', [ProductController::class, 'create'])->name('products.create');
+
+    // Stock Adjustment + Inventory Valuation — the rest of Inventory Management,
+    // beyond what Purchases (stock in) and Sales (stock out) already cover.
+    Route::get('/inventory/adjustments', [StockAdjustmentController::class, 'index'])->name('inventory.adjustments.index');
+    Route::post('/inventory/adjustments', [StockAdjustmentController::class, 'store'])->name('inventory.adjustments.store');
+    Route::get('/inventory/valuation', [InventoryValuationController::class, 'index'])->name('inventory.valuation');
     Route::post('/products', [ProductController::class, 'store'])->name('products.store');
     Route::get('/products/{product}/edit', [ProductController::class, 'edit'])->name('products.edit');
     Route::put('/products/{product}', [ProductController::class, 'update'])->name('products.update');
@@ -152,3 +165,5 @@ Route::middleware(['auth', 'role:admin'])->group(function () {
     Route::post('/users/{user}/toggle-active', [UserController::class, 'toggleActive'])->name('users.toggle');
     Route::delete('/users/{user}', [UserController::class, 'destroy'])->name('users.destroy');
 });
+
+require __DIR__.'/auth.php';

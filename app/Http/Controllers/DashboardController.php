@@ -8,8 +8,6 @@ use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
-    const LOW_STOCK_THRESHOLD = 3;
-
     public function index(Request $request)
     {
         $user = $request->user();
@@ -23,8 +21,10 @@ class DashboardController extends Controller
             ->count();
 
         $activeStock = Product::where('status', '!=', 'archived')->get();
+        // Each product has its own reorder_level now (see Low Stock Alert),
+        // rather than one fixed number for the whole shop.
         $lowStockItems = $activeStock
-            ->filter(fn ($item) => $item->quantity > 0 && $item->quantity <= self::LOW_STOCK_THRESHOLD)
+            ->filter(fn ($item) => $item->isLowStock())
             ->sortBy('quantity')
             ->take(6);
         $outOfStockCount = $activeStock->where('quantity', 0)->count();
